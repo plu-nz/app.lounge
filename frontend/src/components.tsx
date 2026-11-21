@@ -46,7 +46,7 @@ export function Rail() {
 }
 
 /** Backdrop crossfades between background images. */
-export function Backdrop(props: { src?: string; full?: boolean }) {
+export function Backdrop(props: { src?: string; full?: boolean; video?: boolean }) {
   const [a, setA] = createSignal<string>();
   const [b, setB] = createSignal<string>();
   const [front, setFront] = createSignal<'a' | 'b'>('a');
@@ -68,12 +68,14 @@ export function Backdrop(props: { src?: string; full?: boolean }) {
   });
   return (
     <div class="backdrop" classList={{ full: props.full }}>
-      <Show when={a()}>
-        <img src={a()} classList={{ shown: front() === 'a' }} alt="" />
-      </Show>
-      <Show when={b()}>
-        <img src={b()} classList={{ shown: front() === 'b' }} alt="" />
-      </Show>
+      <div class="backdrop-art" classList={{ preview: props.video }}>
+        <Show when={a()}>
+          <img src={a()} classList={{ shown: front() === 'a' }} alt="" />
+        </Show>
+        <Show when={b()}>
+          <img src={b()} classList={{ shown: front() === 'b' }} alt="" />
+        </Show>
+      </div>
     </div>
   );
 }

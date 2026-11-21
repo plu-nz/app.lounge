@@ -31,6 +31,8 @@ export type Video = {
 };
 
 export type Meta = MetaPreview & {
+  trailers?: unknown[];
+  trailerStreams?: { url?: string; ytId?: string }[];
   videos?: Video[];
   cast?: string[];
   director?: string[];
@@ -108,6 +110,7 @@ export type Settings = {
   autoplayNext: boolean;
   /** skipSegments is 'off', 'ask' (a button), or 'auto'. */
   skipSegments: string;
+  trailerMode: string;
   /** theme is 'gtk' (follow the desktop) or 'lounge'; empty means 'gtk'. */
   theme: string;
   accent: string;
@@ -196,7 +199,7 @@ export type TorrentStats = {
   noSeeders: boolean;
 };
 
-export type PlayerEvent ={ kind: 'prop' | 'loaded' | 'end'; name?: string; value?: any };
+export type PlayerEvent ={ kind: 'prop' | 'loaded' | 'end' | 'preview-ready' | 'preview-end'; preview?: number; name?: string; value?: any };
 
 export const content = {
   rows: (type = '') => call<Row[]>('ContentService.Rows', type),
@@ -270,6 +273,9 @@ export const cacheApi = {
 };
 
 export const player = {
+  preview: (serial: number, meta: Partial<Meta>, sound: boolean) =>
+    call<void>('PlayerService.PreviewTrailer', serial, meta, sound),
+  stopPreview: (serial: number) => call<void>('PlayerService.StopTrailer', serial),
   load: (req: PlayRequest) => call<void>('PlayerService.Load', req),
   command: (...args: (string | number)[]) => call<void>('PlayerService.Command', args.map(String)),
   set: (name: string, value: string | number | boolean) =>

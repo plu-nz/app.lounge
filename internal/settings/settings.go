@@ -29,6 +29,7 @@ type Settings struct {
 	// SkipSegments is how intros, recaps, and credits are skipped: "off",
 	// "ask" (a button), or "auto".
 	SkipSegments string `json:"skipSegments"`
+	TrailerMode  string `json:"trailerMode"`
 	// Theme is "gtk" to follow the desktop's GTK theme or "lounge" for the
 	// built-in Tinta colors. Empty means "gtk".
 	Theme string `json:"theme"`
@@ -72,6 +73,7 @@ func Defaults() Settings {
 		SubtitlePosition:   "bottom",
 		AutoplayNext:       true,
 		SkipSegments:       "ask",
+		TrailerMode:        "muted",
 		Theme:              "gtk",
 		Accent:             "theme",
 		CacheLimitGB:       10,

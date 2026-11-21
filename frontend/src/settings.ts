@@ -13,6 +13,7 @@ const [settings, setSignal] = createSignal<Settings>({
   subtitlePosition: 'bottom',
   autoplayNext: true,
   skipSegments: 'ask',
+  trailerMode: 'muted',
   theme: 'gtk',
   accent: 'theme',
   cacheLimitGB: 10,

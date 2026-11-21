@@ -17,7 +17,7 @@ Website and downloads: [lounge.plu.nz](https://lounge.plu.nz/).
   - only the auth key is stored, in `~/.config/lounge/account.json`.
 - Home, Movies, and Series screens with catalog rows and a backdrop that follows the focused title.
 - "View all" grids with genre filters, and search across every searchable catalog.
-- Details for movies and series, with seasons, episodes, and watched marks.
+- Details for movies and series, with seasons, episodes, watched marks, and optional trailer previews that start muted by default.
 - Sources in horizontal rows, one per addon, with quality and size. Movies show them when the title opens; series show them after you pick an episode from the horizontal episode row.
 - Optional automatic source selection (Settings, "Source selection"): Lounge plays the best-ranked source when a title or episode opens, under a maximum resolution and size, a direct or torrent preference, and a minimum seeder count. Back cancels the pick, and the list shows when no source passes the rules.
 - Direct HTTP streams and BitTorrent streams. Torrents are streamed by an embedded engine, so Stremio Service is not needed.
@@ -53,7 +53,7 @@ To see which keys a remote sends, run `LOUNGE_DEBUG=1 lounge`: every key press i
 
 ## Requirements
 
-Lounge targets Linux with GTK 4 and WebKitGTK 6.0. To build it you need:
+Lounge targets Linux with GTK 4, WebKitGTK 6.0, and libmpv 0.38 or later. To build it you need:
 
 - Go 1.27 or later
 - pnpm and Node.js
@@ -74,6 +74,8 @@ sudo pacman -S --needed gtk4 webkitgtk-6.0 mpv libepoxy
 tar -xzf lounge-linux-x86_64.tar.gz
 cd lounge-*/ && ./install.sh
 ```
+
+For YouTube trailer previews, optionally install `yt-dlp` on your PATH (`sudo pacman -S --needed yt-dlp` on Arch Linux). Direct trailer streams work without it. Use **Trailer preview** in Settings to choose Off, Muted, or With sound.
 
 Release archives are built on Arch Linux for x86_64. To build from source instead, run the same script from the repository:
 

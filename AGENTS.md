@@ -18,6 +18,7 @@ The app is one Go binary built with Wails 3. The window is GTK 4 with WebKitGTK 
   - the installed addon list;
   - queries that fan out across the enabled addons.
   - Stremio account calls: `api.strem.io/api/` for login and addonCollectionGet, and `link.stremio.com/api/v2/` for code sign-in. `account_service.go` mirrors the account's addons, read-only, into the local list. `datastore.go` reads and writes the account's `libraryItem` collection (`datastoreGet`/`datastorePut`); `internal/library/sync.go` merges it by last modified time and `account_library.go` runs and debounces the sync.
+- `internal/trailers` selects direct or YouTube previews, caches resolved URLs briefly, and coordinates access to the shared mpv core.
 - `internal/torrent` wraps `anacrolix/torrent` and serves files over `127.0.0.1` HTTP with range support, so mpv can stream and seek while pieces download.
 - `internal/phoneadd` runs the short-lived LAN server behind "Add from phone": a token in the path, one successful install, a 10-minute limit.
 - `internal/segments` finds intro, recap, and credits ranges from mpv chapters and IntroDB; `internal/tracks` picks audio and subtitle tracks from preferences and per-title overrides; `internal/sources` ranks stream sources for automatic selection; `internal/subtitle` and `internal/avopts` map settings onto mpv properties. All are pure and table-tested.

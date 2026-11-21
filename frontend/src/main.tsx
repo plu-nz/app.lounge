@@ -78,7 +78,7 @@ function App() {
   const isRoot = () => depth() === 1;
   const playing = () => route().name === 'player';
   return (
-    <div class="app plz-theme" data-plz-shape="rounded" data-plz-accent="theme" classList={{ playing: playing() }}>
+    <div class="app plz-theme" data-plz-shape="rounded" data-plz-accent="theme" classList={{ playing: playing(), detail: route().name === 'details' }}>
       <For each={stackRoutes()}>
         {(r, i) => (
           <div class="screen" classList={{ hidden: i() !== stackRoutes().length - 1 }}>

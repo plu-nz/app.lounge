@@ -1,12 +1,15 @@
 import { createEffect, createMemo, createResource, createSignal, For, on, onCleanup, onMount, Show } from 'solid-js';
 import { CircleCheck, X } from 'lucide-solid';
-import { content, library, type Meta, type MetaPreview, type Stream, type StreamGroup, type Video } from '../api';
+import { content, library, player, type Meta, type MetaPreview, type Stream, type StreamGroup, type Video } from '../api';
 import { Backdrop, MetaLine, Spinner, errorText, toast } from '../components';
 import { t } from '../i18n';
 import { focusEl, focusFirst, glide, onBack } from '../nav';
 import { push } from '../router';
+import { settings } from '../settings';
 import { AutoSourceRows, autoPick } from '../autopick';
 import { findStream, streamKey, toRequest } from '../streams';
+
+let previewSerial = 0;
 
 type Pick = { video: Video | null; videoId: string; start: number };
 
@@ -95,7 +98,48 @@ export function Details(props: { type: string; id: string; preview?: MetaPreview
     equals: (a, b) => a?.videoId === b?.videoId && a?.start === b?.start,
   });
 
+  const [previewVisible, setPreviewVisible] = createSignal(false);
+  let preview = 0;
+  let timer: number | undefined;
+
+  const stopPreview = () => {
+    clearTimeout(timer);
+    setPreviewVisible(false);
+    if (preview) {
+      void player.stopPreview(preview).catch(() => undefined);
+      preview = 0;
+    }
+  };
+
+  createEffect(() => {
+    const m = meta();
+    const mode = settings().trailerMode;
+    if (!props.active || !m || 'error' in m || mode === 'off' || !(m.trailers?.length || m.trailerStreams?.length)) return;
+    const schedule = () => {
+      stopPreview();
+      timer = window.setTimeout(() => {
+        preview = ++previewSerial;
+        void player.preview(preview, m, mode === 'sound').catch(() => undefined);
+      }, 1500);
+    };
+    const off = player.on((event) => {
+      if (event.preview !== preview) return;
+      if (event.kind === 'preview-ready') setPreviewVisible(true);
+      if (event.kind === 'preview-end') setPreviewVisible(false);
+    });
+    addEventListener('keydown', schedule, true);
+    addEventListener('pointerdown', schedule, true);
+    schedule();
+    onCleanup(() => {
+      removeEventListener('keydown', schedule, true);
+      removeEventListener('pointerdown', schedule, true);
+      off();
+      stopPreview();
+    });
+  });
+
   const play = (pick: Pick, s: Stream, g: StreamGroup) => {
+    stopPreview();
     const m = item();
     push({
       name: 'player',
@@ -212,7 +256,7 @@ export function Details(props: { type: string; id: string; preview?: MetaPreview
 
   return (
     <div class="screen details" classList={{ series: isSeries() }} ref={root}>
-      <Backdrop src={item().background} full />
+      <Backdrop src={item().background} full video={previewVisible()} />
       <div class="details-body" ref={body} data-nav-pane data-nav-top="0.2">
         <div class="details-head" data-nav-block>
           <Show when={item().logo} fallback={<h1>{item().name}</h1>}>

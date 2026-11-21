@@ -10,12 +10,14 @@ import (
 	"github.com/plu-nz/app.lounge/internal/stremio"
 	"github.com/plu-nz/app.lounge/internal/subtitle"
 	"github.com/plu-nz/app.lounge/internal/torrent"
+	"github.com/plu-nz/app.lounge/internal/trailers"
 )
 
 // PlayerService exposes playback controls to the UI.
 type PlayerService struct {
 	player   *player.Player
 	torrents *torrent.Engine
+	preview  trailers.Preview
 }
 
 // PlayRequest describes what to play.
@@ -33,6 +35,7 @@ type PlayRequest struct {
 
 // Load resolves a stream and starts it.
 func (s *PlayerService) Load(req PlayRequest) error {
+	s.preview.BeginMain(s.player)
 	url := req.URL
 	if url == "" && req.InfoHash != "" {
 		if s.torrents == nil {
@@ -68,12 +71,7 @@ func (s *PlayerService) Load(req PlayRequest) error {
 	if req.Start > 0 {
 		props[1][1] = fmt.Sprintf("%.3f", req.Start)
 	}
-	for _, p := range props {
-		if err := s.player.SetProperty(p[0], p[1]); err != nil {
-			return err
-		}
-	}
-	if err := s.player.Command("loadfile", url, "replace"); err != nil {
+	if err := s.player.LoadFile(url, props); err != nil {
 		return err
 	}
 	for _, sub := range req.Subtitles {
@@ -121,6 +119,7 @@ func (s *PlayerService) Property(name string) (string, error) {
 // Stop ends playback and frees torrent data.
 func (s *PlayerService) Stop() error {
 	err := s.player.Command("stop")
+	s.preview.EndMain()
 	if s.torrents != nil {
 		go s.torrents.DropAll()
 	}
@@ -135,4 +134,14 @@ func (s *PlayerService) SetSubtitleStyle(style subtitle.Style) error {
 		}
 	}
 	return nil
+}
+
+// PreviewTrailer starts a details-screen trailer.
+func (s *PlayerService) PreviewTrailer(serial int, meta stremio.Meta, sound bool) {
+	s.preview.Start(s.player, serial, meta, sound)
+}
+
+// StopTrailer cancels the matching trailer, including any pending resolution.
+func (s *PlayerService) StopTrailer(serial int) {
+	s.preview.Stop(s.player, serial)
 }

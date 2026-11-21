@@ -504,6 +504,11 @@ export function SettingsPage(props: { active: boolean }) {
           () => void updateSettings({ skipSegments: cycle(skipModes, s().skipSegments || 'ask') }),
         )}
         {item(
+          () => t('settings.trailer'),
+          () => t(s().trailerMode === 'off' ? 'settings.off' : s().trailerMode === 'sound' ? 'settings.trailerSound' : 'settings.trailerMuted'),
+          () => void updateSettings({ trailerMode: cycle(['off', 'muted', 'sound'], s().trailerMode || 'muted') }),
+        )}
+        {item(
           () => t('settings.sourceMode'),
           () => (s().sourceMode === 'auto' ? t('settings.sourceAuto') : t('settings.sourceAsk')),
           () => void updateSettings({ sourceMode: s().sourceMode === 'auto' ? 'ask' : 'auto' }),

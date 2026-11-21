@@ -150,16 +150,23 @@ type MetaPreview struct {
 // Meta is the full description of an item.
 type Meta struct {
 	MetaPreview
-	Videos    []Video  `json:"videos,omitempty"`
-	Cast      []string `json:"cast,omitempty"`
-	Director  []string `json:"director,omitempty"`
-	Writer    []string `json:"writer,omitempty"`
-	Country   string   `json:"country,omitempty"`
-	Released  string   `json:"released,omitempty"`
-	Language  string   `json:"language,omitempty"`
-	Trailers  []any    `json:"trailers,omitempty"`
-	Links     []Link   `json:"links,omitempty"`
-	AwardInfo string   `json:"awards,omitempty"`
+	Videos         []Video         `json:"videos,omitempty"`
+	Cast           []string        `json:"cast,omitempty"`
+	Director       []string        `json:"director,omitempty"`
+	Writer         []string        `json:"writer,omitempty"`
+	Country        string          `json:"country,omitempty"`
+	Released       string          `json:"released,omitempty"`
+	Language       string          `json:"language,omitempty"`
+	Trailers       []any           `json:"trailers,omitempty"`
+	TrailerStreams []TrailerStream `json:"trailerStreams,omitempty"`
+	Links          []Link          `json:"links,omitempty"`
+	AwardInfo      string          `json:"awards,omitempty"`
+}
+
+// TrailerStream is a direct trailer URL or a YouTube video ID.
+type TrailerStream struct {
+	URL       string `json:"url,omitempty"`
+	YouTubeID string `json:"ytId,omitempty"`
 }
 
 // Link is a meta link such as a genre or cast member.
