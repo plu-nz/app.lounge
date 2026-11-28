@@ -7,9 +7,11 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sync/atomic"
 	"syscall"
 	"time"
 
+	"github.com/plu-nz/app.lounge/internal/focuswatch"
 	"github.com/plu-nz/app.lounge/internal/gtktheme"
 	"github.com/plu-nz/app.lounge/internal/library"
 	"github.com/plu-nz/app.lounge/internal/player"
@@ -81,7 +83,15 @@ func main() {
 	}
 	themes := &ThemeService{debug: os.Getenv("LOUNGE_DEBUG") != ""}
 	var app *application.App
+	// watching is set while a title plays, as opposed to a trailer preview.
+	var watching atomic.Bool
 	video, err := player.New(func(e player.Event) {
+		switch e.Kind {
+		case "loaded":
+			watching.Store(true)
+		case "end", "preview-ready":
+			watching.Store(false)
+		}
 		if app != nil {
 			app.Event.Emit("player", e)
 		}
@@ -184,6 +194,25 @@ func main() {
 			})
 		})
 	})
+
+	// A playing title (not a trailer preview) pauses when the user moves to
+	// another app. On Hyprland this follows the active window, so an overlay
+	// that borrows the keyboard, such as the Nexus panel, keeps it playing.
+	pause := func() {
+		if !watching.Load() {
+			return
+		}
+		if idle, err := video.Property("idle-active"); err == nil && string(idle) == "false" {
+			if err := video.SetProperty("pause", "yes"); err != nil {
+				log.Printf("pause on leave: %v", err)
+			}
+		}
+	}
+	if hypr, ok := focuswatch.Detect(os.Getpid()); ok {
+		go hypr.Watch(context.Background(), pause)
+	} else {
+		window.OnWindowEvent(events.Common.WindowLostFocus, func(*application.WindowEvent) { pause() })
+	}
 
 	// Quit cleanly on SIGTERM/SIGINT so torrent data is removed.
 	sig := make(chan os.Signal, 1)

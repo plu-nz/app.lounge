@@ -28,6 +28,7 @@ Website and downloads: [lounge.plu.nz](https://lounge.plu.nz/).
   - audio output (stereo downmix, multichannel, or HDMI passthrough), night mode, audio device, and HDR tone-mapping to SDR, all in Settings;
   - playback speed;
   - switching sources while keeping the position.
+- Playback pauses when you switch to another app. On Hyprland, overlays that take the keyboard, such as the Nexus panel, do not pause it.
 - Follows the desktop's GTK theme, light or dark, including its accent color, and switches when the theme changes. The built-in Lounge colors stay available in Settings.
 - Continue watching with resume. When resuming, Lounge prefers the last source used.
 - Automatic next episode, using the same binge group when the addon provides one.
